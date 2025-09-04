@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Spin the Wheel Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #f8cdda, #1d2b64);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    #wheelCanvas {
+      border: 10px solid #fff;
+      border-radius: 50%;
+      margin: 20px;
+      background: #333;
+    }
+    #spinBtn {
+      padding: 12px 25px;
+      font-size: 20px;
+      border: none;
+      border-radius: 10px;
+      background: gold;
+      color: #333;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #spinBtn:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+    #pointer {
+      width: 0;
+      height: 0;
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-bottom: 30px solid red;
+      position: relative;
+      top: -350px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎉 Spin the Wheel 🎉</h1>
+  <div id="pointer"></div>
+  <canvas id="wheelCanvas" width="400" height="400"></canvas>
+  <button id="spinBtn">SPIN</button>
+
+  <script>
+    const options = ["10% discount", "20% discount", "50% discount", "Buy 1 Get 1 Free", "Free merchandise", "Jackpot!"];
+    const colors = ["#ff4d4d", "#ffd633", "#33cc33", "#3399ff", "#ff66cc", "#ff9900"];
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const spinBtn = document.getElementById("spinBtn");
+
+    let spinning = false;
+    let angle = 0;
+
+    // Draw Wheel
+    function drawWheel() {
+      const arc = (2 * Math.PI) / options.length;
+      for (let i = 0; i < options.length; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = colors[i];
+        ctx.moveTo(200, 200);
+        ctx.arc(200, 200, 200, arc * i, arc * (i + 1));
+        ctx.fill();
+        ctx.save();
+        ctx.translate(200, 200);
+        ctx.rotate(arc * i + arc / 2);
+        ctx.fillStyle = "black";
+        ctx.font = "16px Arial";
+        ctx.fillText(options[i], 70, 10);
+        ctx.restore();
+      }
+    }
+
+    drawWheel();
+
+    spinBtn.onclick = () => {
+      if (spinning) return;
+      spinning = true;
+      spinBtn.disabled = true;
+
+      let spins = 10; // full spins
+      let finalAngle = Math.random() * 360;
+      let totalAngle = spins * 360 + finalAngle;
+      let duration = 5000;
+      let start = null;
+
+      function animate(timestamp) {
+        if (!start) start = timestamp;
+        let progress = timestamp - start;
+        let easing = 1 - Math.pow(1 - progress / duration, 3); // easeOut
+        angle = totalAngle * easing;
+        ctx.clearRect(0, 0, 400, 400);
+        ctx.save();
+        ctx.translate(200, 200);
+        ctx.rotate((angle * Math.PI) / 180);
+        ctx.translate(-200, -200);
+        drawWheel();
+        ctx.restore();
+
+        if (progress < duration) {
+          requestAnimationFrame(animate);
+        } else {
+          spinning = false;
+          spinBtn.disabled = false;
+
+          // Determine result
+          let deg = angle % 360;
+          let arc = 360 / options.length;
+          let index = Math.floor((360 - deg) / arc) % options.length;
+          alert("🎁 You won: " + options[index] + "!");
+        }
+      }
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
